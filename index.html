@@ -3,1359 +3,1245 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>יומן נסיעות וגבייה לנהג מונית</title>
-  <!-- Google Fonts: Heebo for crisp, modern Hebrew typography -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Heebo', 'sans-serif'],
-          },
-          colors: {
-            navy: {
-              800: '#1e293b',
-              900: '#0f172a',
-              950: '#020617',
-            },
-            taxi: {
-              400: '#fbbf24',
-              500: '#f59e0b',
-              600: '#d97706',
-            }
-          }
-        }
-      }
-    }
-  </script>
+  <title>יומן נסיעות וגבייה</title>
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#eab308">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="apple-touch-icon" href="./icon-192.png">
   <style>
-    body {
-      font-family: 'Heebo', sans-serif;
+    :root {
+      --primary: #eab308;
+      --primary-dark: #ca8a04;
+      --dark: #0f172a;
+      --slate: #334155;
+      --muted: #64748b;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --danger: #ef4444;
+      --success: #16a34a;
+      --whatsapp: #25d366;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
     }
 
-    /* Custom subtle scrollbar */
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #cbd5e1;
-      border-radius: 9999px;
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--dark);
+      padding-bottom: 84px;
+      line-height: 1.5;
     }
 
-    /* Print Styles for crisp Hebrew PDF / Monthly Statement */
+    /* Header */
+    header {
+      background: var(--dark);
+      color: #fff;
+      padding: 14px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .brand-icon {
+      background: var(--primary);
+      color: var(--dark);
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+    }
+
+    #installBtn {
+      display: none;
+      background: var(--primary);
+      color: var(--dark);
+      border: none;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    /* Container */
+    main {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .tab-panel {
+      display: none;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cards */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+
+    .card-title {
+      margin: 0 0 14px 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--dark);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Form Controls */
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--slate);
+      margin-bottom: 5px;
+    }
+
+    input[type="text"],
+    input[type="tel"],
+    input[type="number"],
+    input[type="date"],
+    input[type="time"],
+    input[type="month"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 1rem;
+      font-family: inherit;
+      background: #fff;
+      color: var(--dark);
+      transition: border-color 0.15s;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary-dark);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 70px;
+    }
+
+    .time-wrap {
+      display: flex;
+      gap: 6px;
+    }
+
+    .btn-now {
+      background: #fef9c3;
+      color: #854d0e;
+      border: 1.5px solid #fde047;
+      border-radius: 10px;
+      padding: 0 12px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* Route Box */
+    .route-box {
+      background: #fffbeb;
+      border: 1.5px dashed #f59e0b;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 14px;
+      display: none;
+    }
+
+    .route-box.visible {
+      display: block;
+    }
+
+    .route-box-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #92400e;
+      margin-bottom: 8px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-size: 1rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: transform 0.1s, opacity 0.15s;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--dark);
+      width: 100%;
+    }
+
+    .btn-dark {
+      background: var(--dark);
+      color: #fff;
+    }
+
+    .btn-whatsapp {
+      background: var(--whatsapp);
+      color: #fff;
+    }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--slate);
+      border: 1.5px solid var(--border);
+    }
+
+    .btn-danger-outline {
+      background: #fff;
+      color: var(--danger);
+      border: 1.5px solid #fecaca;
+    }
+
+    .btn-sm {
+      padding: 7px 10px;
+      font-size: 0.85rem;
+      border-radius: 8px;
+    }
+
+    .actions-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    /* Toggle switch */
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      cursor: pointer;
+    }
+
+    .toggle-row input {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--primary-dark);
+    }
+
+    /* Summary Cards */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .stat-box {
+      background: var(--dark);
+      color: #fff;
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+    }
+
+    .stat-box.highlight {
+      background: var(--primary);
+      color: var(--dark);
+    }
+
+    .stat-label {
+      font-size: 0.85rem;
+      opacity: 0.85;
+    }
+
+    .stat-value {
+      font-size: 1.55rem;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    /* Lists */
+    .trip-item, .client-item {
+      border-bottom: 1px solid var(--border);
+      padding: 12px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .trip-item:last-child, .client-item:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .item-main {
+      flex: 1;
+    }
+
+    .item-header {
+      font-weight: 700;
+      font-size: 0.98rem;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .item-meta {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .item-route {
+      font-size: 0.88rem;
+      color: var(--slate);
+      background: #f1f5f9;
+      padding: 4px 8px;
+      border-radius: 6px;
+      margin-top: 5px;
+      display: inline-block;
+    }
+
+    .item-notes {
+      font-size: 0.85rem;
+      color: var(--slate);
+      margin-top: 4px;
+    }
+
+    .item-right {
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+    }
+
+    .price-tag {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--dark);
+      white-space: nowrap;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--muted);
+      padding: 24px 10px;
+      font-size: 0.95rem;
+    }
+
+    /* Bottom Navigation */
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      z-index: 30;
+      box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.05);
+    }
+
+    .nav-btn {
+      border: none;
+      background: none;
+      padding: 10px 6px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .nav-btn span.icon {
+      font-size: 1.3rem;
+    }
+
+    .nav-btn.active {
+      color: var(--dark);
+      border-top: 3px solid var(--primary);
+      background: #fefce8;
+    }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--dark);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 50;
+      white-space: nowrap;
+    }
+
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Print / PDF Styles */
+    .print-header {
+      display: none;
+    }
+
     @media print {
-      @page {
-        size: A4 portrait;
-        margin: 15mm;
-      }
       body {
-        background: white !important;
-        color: #0f172a !important;
-        padding: 0 !important;
-        margin: 0 !important;
+        background: #fff;
+        padding: 0;
       }
-      .no-print {
+      header, nav.bottom-nav, .no-print, #toast {
         display: none !important;
       }
-      .print-only {
+      main {
+        max-width: 100%;
+        padding: 0;
+      }
+      .tab-panel {
+        display: none !important;
+      }
+      #tab-report {
         display: block !important;
       }
-      .print-table {
-        display: table !important;
-        width: 100% !important;
-        border-collapse: collapse !important;
+      .card {
+        border: none;
+        box-shadow: none;
+        padding: 0;
       }
-      .print-table th, .print-table td {
-        border: 1px solid #cbd5e1 !important;
-        padding: 8px 10px !important;
-        text-align: right !important;
-        font-size: 13px !important;
+      .print-header {
+        display: block;
+        border-bottom: 2px solid var(--dark);
+        padding-bottom: 10px;
+        margin-bottom: 16px;
       }
-      .print-table th {
-        background-color: #f1f5f9 !important;
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
+      .print-header h1 {
+        margin: 0 0 4px 0;
+        font-size: 1.4rem;
       }
-      .print-card {
-        box-shadow: none !important;
-        border: 1px solid #e2e8f0 !important;
+      .stat-box {
+        border: 1px solid #cbd5e1;
+        color: #000 !important;
+        background: #f8fafc !important;
       }
     }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-900 min-h-screen pb-24 md:pb-10">
+<body>
 
-  <!-- ==================== TOP HEADER ==================== -->
-  <header class="bg-navy-900 text-white shadow-md sticky top-0 z-30 no-print">
-    <div class="max-w-4xl mx-auto px-4 py-3.5 flex items-center justify-between">
-      <div class="flex items-center gap-3">
-        <!-- Taxi Icon -->
-        <div class="w-10 h-10 rounded-xl bg-taxi-400 text-navy-900 flex items-center justify-center shadow-sm shrink-0">
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h8m-9 4h10l1.5 4.5a1 1 0 01-.95 1.32H6.45a1 1 0 01-.95-1.32L7 11zm2-4l1-2h4l1 2M6 17v2m12-2v2M7.5 14h.01M16.5 14h.01"/>
-          </svg>
+<header>
+  <div class="brand">
+    <div class="brand-icon">🚕</div>
+    <span>יומן נסיעות וגבייה</span>
+  </div>
+  <button id="installBtn">התקן אפליקציה</button>
+</header>
+
+<main>
+  <!-- TAB 1: NEW TRIP -->
+  <section id="tab-new" class="tab-panel active">
+    <div class="card">
+      <h2 class="card-title">הזנת נסיעה חדשה</h2>
+      <form id="tripForm">
+        <div class="form-group">
+          <label for="tripClient">לקוח</label>
+          <select id="tripClient" required></select>
+        </div>
+
+        <div class="form-row form-group">
+          <div>
+            <label for="tripDate">תאריך</label>
+            <input type="date" id="tripDate" required>
+          </div>
+          <div>
+            <label for="tripTime">שעה מדויקת</label>
+            <div class="time-wrap">
+              <input type="time" id="tripTime" required>
+              <button type="button" class="btn-now" id="btnNow">עכשיו</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="routeFields" class="route-box">
+          <div class="route-box-title">📍 פרטי מסלול (נדרש עבור לקוח זה)</div>
+          <div class="form-group" style="margin-bottom: 10px;">
+            <label for="tripOrigin">מאיפה (מוצא)</label>
+            <input type="text" id="tripOrigin" placeholder="לדוגמה: רחוב הרצל 10, תל אביב">
+          </div>
+          <div class="form-group" style="margin-bottom: 0;">
+            <label for="tripDest">לאיפה (יעד)</label>
+            <input type="text" id="tripDest" placeholder="לדוגמה: נתב״ג טרמינל 3">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="tripPrice">מחיר (₪)</label>
+          <input type="number" id="tripPrice" min="0" step="any" inputmode="decimal" placeholder="0" required>
+        </div>
+
+        <div class="form-group">
+          <label for="tripNotes">הערות (אופציונלי)</label>
+          <textarea id="tripNotes" placeholder="המתנה, נתיב מהיר, שם הנוסע וכו׳..."></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary">💾 שמור נסיעה</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2 class="card-title">נסיעות אחרונות</h2>
+      <div id="recentTripsList"></div>
+    </div>
+  </section>
+
+  <!-- TAB 2: MONTHLY REPORT -->
+  <section id="tab-report" class="tab-panel">
+    <div class="print-header">
+      <h1>דוח נסיעות וגבייה חודשי</h1>
+      <div id="printSubtitle"></div>
+    </div>
+
+    <div class="card no-print">
+      <h2 class="card-title">סינון דוח חודשי</h2>
+      <div class="form-row">
+        <div>
+          <label for="reportMonth">חודש</label>
+          <input type="month" id="reportMonth">
         </div>
         <div>
-          <h1 class="text-lg sm:text-xl font-bold leading-tight tracking-tight">יומן נסיעות וגבייה</h1>
-          <p class="text-xs text-slate-300">ניהול לקוחות קבועים ודוחות חודשיים</p>
+          <label for="reportClient">לקוח</label>
+          <select id="reportClient"></select>
         </div>
       </div>
 
-      <!-- Desktop Navigation Tabs -->
-      <nav class="hidden md:flex items-center gap-1.5 bg-navy-800 p-1 rounded-xl">
-        <button onclick="switchTab('new-ride')" id="desk-tab-new-ride" class="desk-tab px-4 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-2">
-          <span>נסיעה חדשה</span>
-        </button>
-        <button onclick="switchTab('report')" id="desk-tab-report" class="desk-tab px-4 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-2">
-          <span>דוח חודשי</span>
-        </button>
-        <button onclick="switchTab('clients')" id="desk-tab-clients" class="desk-tab px-4 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-2">
-          <span>לקוחות</span>
-        </button>
-      </nav>
-    </div>
-  </header>
-
-  <!-- ==================== MAIN CONTAINER ==================== -->
-  <main class="max-w-4xl mx-auto px-4 pt-5">
-
-    <!-- ======================================================== -->
-    <!-- VIEW 1: NEW RIDE (נסיעה חדשה)                             -->
-    <!-- ======================================================== -->
-    <section id="view-new-ride" class="tab-view space-y-6 no-print">
-
-      <!-- Ride Entry Card -->
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4 sm:p-6">
-        <div class="flex items-center justify-between mb-4">
-          <h2 id="ride-form-title" class="text-lg font-bold text-navy-900 flex items-center gap-2">
-            <span class="w-2 h-6 bg-taxi-500 rounded-full inline-block"></span>
-            הזנת נסיעה חדשה
-          </h2>
-          <button type="button" id="cancel-edit-ride-btn" onclick="resetRideForm()" class="hidden text-sm font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 px-3 py-1.5 rounded-lg transition">
-            ביטול עריכה
-          </button>
-        </div>
-
-        <form id="ride-form" onsubmit="handleRideSubmit(event)" class="space-y-4">
-          <input type="hidden" id="ride-id" value="">
-
-          <!-- Client Selection -->
-          <div>
-            <label class="block text-sm font-semibold text-slate-700 mb-1.5">בחירת לקוח *</label>
-            <!-- Quick Client Chips -->
-            <div id="client-quick-chips" class="flex flex-wrap gap-2 mb-2.5"></div>
-            <!-- Fallback Select -->
-            <select id="ride-client" required onchange="onRideClientChange()" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-3 text-base font-medium text-slate-900 focus:border-taxi-500 focus:bg-white focus:ring-2 focus:ring-taxi-400/30 outline-none transition">
-              <option value="">-- בחר לקוח --</option>
-            </select>
-          </div>
-
-          <!-- Date & Exact Time -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-            <div>
-              <label for="ride-date" class="block text-sm font-semibold text-slate-700 mb-1.5">תאריך *</label>
-              <input type="date" id="ride-date" required class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-3 text-base font-medium text-slate-900 focus:border-taxi-500 focus:bg-white focus:ring-2 focus:ring-taxi-400/30 outline-none transition">
-            </div>
-            <div>
-              <label for="ride-time" class="block text-sm font-semibold text-slate-700 mb-1.5">שעה מדויקת *</label>
-              <div class="flex gap-2">
-                <input type="time" id="ride-time" required class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-3 text-base font-medium text-slate-900 focus:border-taxi-500 focus:bg-white focus:ring-2 focus:ring-taxi-400/30 outline-none transition">
-                <button type="button" onclick="setNowTime()" class="shrink-0 px-3.5 py-3 rounded-xl bg-slate-200 hover:bg-slate-300 active:bg-slate-400 text-slate-800 font-semibold text-sm transition">
-                  עכשיו
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <!-- Optional Toggle for Route Fields -->
-          <div class="flex items-center justify-between pt-1">
-            <span id="route-hint-badge" class="text-xs font-medium text-slate-500"></span>
-            <button type="button" id="toggle-route-btn" onclick="toggleRouteFieldsManually()" class="text-xs font-semibold text-navy-800 underline underline-offset-2 hover:text-taxi-600">
-              + הוסף מאיפה לאיפה
-            </button>
-          </div>
-
-          <!-- Conditional Route Fields (Pickup & Drop-off) -->
-          <div id="route-fields-container" class="hidden bg-amber-50/70 border border-amber-200 rounded-xl p-3.5 space-y-3">
-            <div class="flex items-center gap-1.5 text-amber-900 text-xs font-bold">
-              <svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
-                <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
-              </svg>
-              פרטי מסלול (מאיפה לאיפה)
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label for="ride-from" class="block text-xs font-semibold text-slate-700 mb-1">מאיפה (מוצא)</label>
-                <input type="text" id="ride-from" placeholder="לדוגמה: תל אביב, רחוב הברזל" class="w-full rounded-xl border border-amber-300 bg-white px-3.5 py-2.5 text-base text-slate-900 focus:border-taxi-500 focus:ring-2 focus:ring-taxi-400/30 outline-none">
-              </div>
-              <div>
-                <label for="ride-to" class="block text-xs font-semibold text-slate-700 mb-1">לאיפה (יעד)</label>
-                <input type="text" id="ride-to" placeholder="לדוגמה: נתב״ג טרמינל 3" class="w-full rounded-xl border border-amber-300 bg-white px-3.5 py-2.5 text-base text-slate-900 focus:border-taxi-500 focus:ring-2 focus:ring-taxi-400/30 outline-none">
-              </div>
-            </div>
-          </div>
-
-          <!-- Price & Notes -->
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-            <div class="sm:col-span-1">
-              <label for="ride-price" class="block text-sm font-semibold text-slate-700 mb-1.5">מחיר (₪) *</label>
-              <div class="relative">
-                <input type="number" step="0.01" min="0" inputmode="decimal" id="ride-price" required placeholder="0" class="w-full rounded-xl border border-slate-300 bg-slate-50 pr-3.5 pl-9 py-3 text-lg font-bold text-navy-900 focus:border-taxi-500 focus:bg-white focus:ring-2 focus:ring-taxi-400/30 outline-none transition">
-                <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 font-bold text-lg">₪</span>
-              </div>
-            </div>
-            <div class="sm:col-span-2">
-              <label for="ride-notes" class="block text-sm font-semibold text-slate-700 mb-1.5">הערות</label>
-              <input type="text" id="ride-notes" placeholder="לדוגמה: המתנה 15 דקות, כביש 6, איסוף עובד..." class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-3 text-base text-slate-900 focus:border-taxi-500 focus:bg-white focus:ring-2 focus:ring-taxi-400/30 outline-none transition">
-            </div>
-          </div>
-
-          <!-- Submit Button -->
-          <button type="submit" id="ride-submit-btn" class="w-full py-4 rounded-xl bg-taxi-400 hover:bg-taxi-500 active:scale-[0.99] text-navy-950 font-extrabold text-lg shadow-md shadow-taxi-400/20 transition flex items-center justify-center gap-2">
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
-            </svg>
-            <span id="ride-submit-text">שמור נסיעה</span>
-          </button>
-        </form>
-      </div>
-
-      <!-- Recent Rides List -->
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4 sm:p-6">
-        <div class="flex items-center justify-between mb-4">
-          <h3 class="text-base font-bold text-navy-900">נסיעות אחרונות</h3>
-          <button onclick="switchTab('report')" class="text-xs font-semibold text-taxi-600 hover:underline">לכל הדוחות ←</button>
-        </div>
-        <div id="recent-rides-list" class="space-y-3">
-          <!-- Populated dynamically -->
-        </div>
-      </div>
-
-    </section>
-
-    <!-- ======================================================== -->
-    <!-- VIEW 2: MONTHLY REPORT (דוח חודשי)                        -->
-    <!-- ======================================================== -->
-    <section id="view-report" class="tab-view hidden space-y-5">
-
-      <!-- Print-Only Statement Header -->
-      <div class="hidden print-only mb-6 border-b-2 border-navy-900 pb-4">
-        <div class="flex justify-between items-start">
-          <div>
-            <h1 class="text-2xl font-extrabold text-navy-900">פירוט נסיעות חודשי לגבייה</h1>
-            <p class="text-base font-semibold text-slate-700 mt-1" id="print-client-name">לקוח: כל הלקוחות</p>
-            <p class="text-sm text-slate-600" id="print-month-label">חודש: --</p>
-          </div>
-          <div class="text-left">
-            <p class="text-xs text-slate-500">תאריך הפקה:</p>
-            <p class="text-sm font-semibold text-slate-800" id="print-generated-date"></p>
-          </div>
-        </div>
-      </div>
-
-      <!-- Report Filters (Hidden on Print) -->
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4 sm:p-5 no-print">
-        <h2 class="text-lg font-bold text-navy-900 mb-3 flex items-center gap-2">
-          <span class="w-2 h-6 bg-taxi-500 rounded-full inline-block"></span>
-          הפקת דוח חודשי
-        </h2>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label for="report-month" class="block text-xs font-semibold text-slate-600 mb-1">בחר חודש ושנה</label>
-            <input type="month" id="report-month" onchange="renderReport()" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-base font-semibold text-slate-900 focus:border-taxi-500 focus:bg-white outline-none">
-          </div>
-          <div>
-            <label for="report-client" class="block text-xs font-semibold text-slate-600 mb-1">בחר לקוח</label>
-            <select id="report-client" onchange="renderReport()" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-base font-semibold text-slate-900 focus:border-taxi-500 focus:bg-white outline-none">
-              <option value="all">כל הלקוחות</option>
-            </select>
-          </div>
-        </div>
-      </div>
-
-      <!-- KPI Summary Cards -->
-      <div class="grid grid-cols-2 gap-3.5">
-        <div class="bg-white print-card rounded-2xl shadow-sm border border-slate-200/80 p-4 sm:p-5 flex flex-col justify-between">
-          <span class="text-xs sm:text-sm font-semibold text-slate-500">סה״כ נסיעות</span>
-          <span id="kpi-total-rides" class="text-3xl sm:text-4xl font-extrabold text-navy-900 mt-1">0</span>
-        </div>
-        <div class="bg-navy-900 print-card text-white rounded-2xl shadow-sm p-4 sm:p-5 flex flex-col justify-between">
-          <span class="text-xs sm:text-sm font-semibold text-slate-300">סה״כ לגבייה</span>
-          <span id="kpi-total-amount" class="text-3xl sm:text-4xl font-extrabold text-taxi-400 mt-1">₪0</span>
-        </div>
-      </div>
-
-      <!-- Export & Share Actions (Hidden on Print) -->
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 no-print">
-        <button onclick="shareWhatsApp()" class="py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-bold text-sm shadow-sm transition flex items-center justify-center gap-2">
-          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-            <path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5l-1.406 5.156 5.281-1.391c1.469.797 3.125 1.219 4.75 1.219 5.516 0 9.969-4.453 9.969-9.969S17.547 2 12.031 2zm5.813 14.125c-.25.703-1.438 1.344-2 1.422-.516.078-1.188.109-1.922-.125-.453-.141-1.031-.344-1.766-.656-3.094-1.344-5.109-4.469-5.266-4.672-.156-.203-1.266-1.688-1.266-3.219s.797-2.281 1.078-2.594c.281-.313.625-.391.828-.391.203 0 .422.016.609.016.188 0 .453-.078.703.531.266.641.891 2.172.969 2.328.078.156.125.344.031.547-.109.203-.156.328-.313.516-.156.188-.328.406-.469.547-.156.156-.313.328-.141.625.172.297.781 1.281 1.672 2.078 1.156 1.031 2.125 1.344 2.422 1.5.297.156.469.125.641-.078.172-.203.75-.875.953-1.172.203-.297.406-.25.672-.156.266.094 1.719.813 2.016.953.297.141.484.219.563.344.078.125.078.719-.172 1.422z"/>
-          </svg>
-          <span>שלח בוואטסאפ</span>
-        </button>
-
-        <button onclick="printReport()" class="py-3 px-4 rounded-xl bg-navy-800 hover:bg-navy-900 active:scale-[0.99] text-white font-bold text-sm shadow-sm transition flex items-center justify-center gap-2">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
-          </svg>
-          <span>הדפס / PDF</span>
-        </button>
-
-        <button onclick="exportCSV()" class="py-3 px-4 rounded-xl bg-white hover:bg-slate-100 active:scale-[0.99] text-navy-900 border border-slate-300 font-bold text-sm shadow-sm transition flex items-center justify-center gap-2">
-          <svg class="w-5 h-5 text-emerald-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
-          </svg>
-          <span>ייצוא לאקסל (CSV)</span>
-        </button>
-      </div>
-
-      <!-- Secondary Copy Text Button (Useful if driver wants to paste in SMS/Email) -->
-      <div class="flex justify-end no-print">
-        <button onclick="copyReportText()" class="text-xs font-semibold text-slate-600 hover:text-navy-900 flex items-center gap-1 underline underline-offset-2">
-          העתק סיכום טקסט ללוח
-        </button>
-      </div>
-
-      <!-- Detailed Rides List (Mobile Cards + Desktop/Print Table) -->
-      <div class="bg-white print-card rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
-        <!-- Mobile Cards View (Hidden on md+ and on print) -->
-        <div id="report-rides-mobile" class="md:hidden divide-y divide-slate-100 no-print"></div>
-
-        <!-- Desktop & Print Table View -->
-        <div class="hidden md:block print-only overflow-x-auto">
-          <table class="w-full text-right print-table">
-            <thead class="bg-slate-100 text-slate-700 text-xs uppercase font-bold border-b border-slate-200">
-              <tr>
-                <th class="py-3.5 px-4">תאריך</th>
-                <th class="py-3.5 px-4">שעה</th>
-                <th class="py-3.5 px-4" id="th-client-col">לקוח</th>
-                <th class="py-3.5 px-4">מסלול (מאיפה לאיפה)</th>
-                <th class="py-3.5 px-4">הערות</th>
-                <th class="py-3.5 px-4">מחיר</th>
-                <th class="py-3.5 px-4 no-print">פעולות</th>
-              </tr>
-            </thead>
-            <tbody id="report-rides-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
-            <tfoot id="report-rides-table-foot" class="bg-slate-50 font-bold text-navy-900 border-t-2 border-slate-200"></tfoot>
-          </table>
-        </div>
-
-        <!-- Empty State -->
-        <div id="report-empty-state" class="hidden p-10 text-center text-slate-500">
-          <p class="text-base font-semibold">אין נסיעות רשומות לחודש וללקוח שנבחרו.</p>
-          <button onclick="switchTab('new-ride')" class="mt-3 text-sm font-bold text-taxi-600 hover:underline no-print">+ הוסף נסיעה חדשה</button>
-        </div>
-      </div>
-
-    </section>
-
-    <!-- ======================================================== -->
-    <!-- VIEW 3: CLIENTS & SETTINGS (לקוחות והגדרות)                -->
-    <!-- ======================================================== -->
-    <section id="view-clients" class="tab-view hidden space-y-6 no-print">
-
-      <!-- Add / Edit Client Form -->
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4 sm:p-6">
-        <div class="flex items-center justify-between mb-4">
-          <h2 id="client-form-title" class="text-lg font-bold text-navy-900 flex items-center gap-2">
-            <span class="w-2 h-6 bg-taxi-500 rounded-full inline-block"></span>
-            הוספת לקוח קבוע
-          </h2>
-          <button type="button" id="cancel-edit-client-btn" onclick="resetClientForm()" class="hidden text-sm font-semibold text-rose-600 bg-rose-50 px-3 py-1.5 rounded-lg">
-            ביטול עריכה
-          </button>
-        </div>
-
-        <form id="client-form" onsubmit="handleClientSubmit(event)" class="space-y-4">
-          <input type="hidden" id="client-id" value="">
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-            <div>
-              <label for="client-name" class="block text-sm font-semibold text-slate-700 mb-1.5">שם הלקוח / חברה *</label>
-              <input type="text" id="client-name" required placeholder="לדוגמה: חברת אלפא / ישראל ישראלי" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-3 text-base text-slate-900 focus:border-taxi-500 focus:bg-white outline-none">
-            </div>
-            <div>
-              <label for="client-phone" class="block text-sm font-semibold text-slate-700 mb-1.5">טלפון (לוואטסאפ - אופציונלי)</label>
-              <input type="tel" id="client-phone" placeholder="050-1234567" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-3 text-base text-slate-900 focus:border-taxi-500 focus:bg-white outline-none" dir="ltr">
-            </div>
-          </div>
-
-          <div>
-            <label for="client-default-price" class="block text-sm font-semibold text-slate-700 mb-1.5">מחיר ברירת מחדל לנסיעה ב-₪ (אופציונלי)</label>
-            <input type="number" step="0.01" min="0" inputmode="decimal" id="client-default-price" placeholder="השאר ריק אם המחיר משתנה" class="w-full sm:w-1/2 rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-3 text-base text-slate-900 focus:border-taxi-500 focus:bg-white outline-none">
-          </div>
-
-          <!-- Prominent Toggle Switch: Requires Route -->
-          <label class="flex items-center justify-between gap-4 p-4 rounded-xl bg-amber-50 border border-amber-200 cursor-pointer select-none">
-            <div>
-              <span class="block text-sm font-bold text-navy-900">דורש הזנת מוצא ויעד (מאיפה לאיפה)</span>
-              <span class="block text-xs text-slate-600 mt-0.5">כאשר מופעל, שדות "מאיפה" ו"לאיפה" ייפתחו אוטומטית בכל נסיעה ללקוח זה</span>
-            </div>
-            <div class="relative inline-flex items-center shrink-0">
-              <input type="checkbox" id="client-requires-route" class="sr-only peer">
-              <div class="w-12 h-7 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:bg-taxi-500 transition-colors after:content-[''] after:absolute after:top-0.5 after:right-0.5 after:bg-white after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:after:-translate-x-5 shadow-inner"></div>
-            </div>
-          </label>
-
-          <button type="submit" class="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-navy-900 hover:bg-navy-800 active:scale-[0.99] text-white font-bold text-base shadow-sm transition">
-            <span id="client-submit-text">שמור לקוח</span>
-          </button>
-        </form>
-      </div>
-
-      <!-- Clients List -->
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4 sm:p-6">
-        <h3 class="text-base font-bold text-navy-900 mb-4">רשימת לקוחות קבועים</h3>
-        <div id="clients-list" class="space-y-3"></div>
-      </div>
-
-      <!-- Data Backup & Management -->
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4 sm:p-6 space-y-4">
-        <h3 class="text-base font-bold text-navy-900">גיבוי וניהול נתונים</h3>
-        <p class="text-xs text-slate-500">כל הנתונים נשמרים באופן אוטומטי על המכשיר. מומלץ להוריד קובץ גיבוי אחת לחודש.</p>
-        <div class="flex flex-wrap gap-2.5">
-          <button onclick="exportBackupJSON()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy-900 font-semibold text-sm transition">
-            הורד גיבוי (JSON)
-          </button>
-          <label class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy-900 font-semibold text-sm transition cursor-pointer">
-            שחזר מגיבוי
-            <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden">
-          </label>
-          <button onclick="confirmClearAllData()" class="px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold text-sm transition mr-auto">
-            מחק נתוני דוגמה / אפס הכל
-          </button>
-        </div>
-      </div>
-
-    </section>
-
-  </main>
-
-  <!-- ==================== MOBILE BOTTOM NAV BAR ==================== -->
-  <nav class="md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 shadow-[0_-4px_12px_rgba(0,0,0,0.05)] z-40 no-print">
-    <div class="grid grid-cols-3 h-16">
-      <button onclick="switchTab('new-ride')" id="mob-tab-new-ride" class="mob-tab flex flex-col items-center justify-center gap-1 text-xs font-bold transition">
-        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
-        </svg>
-        <span>נסיעה חדשה</span>
-      </button>
-      <button onclick="switchTab('report')" id="mob-tab-report" class="mob-tab flex flex-col items-center justify-center gap-1 text-xs font-bold transition">
-        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
-        </svg>
-        <span>דוח חודשי</span>
-      </button>
-      <button onclick="switchTab('clients')" id="mob-tab-clients" class="mob-tab flex flex-col items-center justify-center gap-1 text-xs font-bold transition">
-        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
-        </svg>
-        <span>לקוחות</span>
-      </button>
-    </div>
-  </nav>
-
-  <!-- ==================== TOAST NOTIFICATION ==================== -->
-  <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-navy-900 text-white px-5 py-3 rounded-xl shadow-lg text-sm font-semibold flex items-center gap-2 transition-all duration-300 opacity-0 pointer-events-none translate-y-[-10px] no-print">
-    <span class="w-2.5 h-2.5 rounded-full bg-taxi-400"></span>
-    <span id="toast-message"></span>
-  </div>
-
-  <!-- ==================== CUSTOM CONFIRM MODAL ==================== -->
-  <div id="confirm-modal" class="fixed inset-0 z-50 bg-navy-950/60 backdrop-blur-xs hidden items-center justify-center p-4 no-print">
-    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl space-y-4">
-      <h3 id="modal-title" class="text-lg font-bold text-navy-900">אישור פעולה</h3>
-      <p id="modal-body" class="text-sm text-slate-600"></p>
-      <div class="flex gap-2.5 justify-end pt-2">
-        <button onclick="closeModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm">ביטול</button>
-        <button id="modal-confirm-btn" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm">אישור</button>
+      <div class="actions-grid">
+        <button type="button" class="btn btn-whatsapp btn-sm" id="btnWhatsapp">💬 וואטסאפ</button>
+        <button type="button" class="btn btn-dark btn-sm" id="btnPrint">🖨️ PDF / הדפס</button>
+        <button type="button" class="btn btn-outline btn-sm" id="btnCsv">📊 אקסל (CSV)</button>
       </div>
     </div>
-  </div>
 
-  <!-- ==================== APPLICATION SCRIPT ==================== -->
-  <script>
-    // =========================================================================
-    // STATE & LOCAL STORAGE
-    // =========================================================================
-    const STORAGE_KEYS = {
-      CLIENTS: 'taxi_app_clients_v1',
-      RIDES: 'taxi_app_rides_v1',
-      INIT: 'taxi_app_initialized_v1'
-    };
+    <div class="summary-grid">
+      <div class="stat-box">
+        <div class="stat-label">סה״כ נסיעות</div>
+        <div class="stat-value" id="statCount">0</div>
+      </div>
+      <div class="stat-box highlight">
+        <div class="stat-label">סה״כ לגבייה</div>
+        <div class="stat-value" id="statTotal">₪0</div>
+      </div>
+    </div>
 
-    let clients = [];
-    let rides = [];
-    let manualRouteOverride = false;
-    let modalCallback = null;
+    <div class="card">
+      <h2 class="card-title">פירוט נסיעות</h2>
+      <div id="reportTripsList"></div>
+    </div>
+  </section>
 
-    // Helper: Format today's date YYYY-MM-DD
-    function getTodayStr() {
-      const d = new Date();
-      return d.toISOString().split('T')[0];
-    }
+  <!-- TAB 3: CLIENTS & BACKUP -->
+  <section id="tab-clients" class="tab-panel">
+    <div class="card">
+      <h2 class="card-title" id="clientFormTitle">הוספת לקוח חדש</h2>
+      <form id="clientForm">
+        <input type="hidden" id="editClientId">
+        <div class="form-group">
+          <label for="clientName">שם הלקוח / חברה</label>
+          <input type="text" id="clientName" placeholder="לדוגמה: דוד כהן / חברת אלפא" required>
+        </div>
+        <div class="form-row form-group">
+          <div>
+            <label for="clientPhone">טלפון לוואטסאפ (אופציונלי)</label>
+            <input type="tel" id="clientPhone" placeholder="050-1234567">
+          </div>
+          <div>
+            <label for="clientDefaultPrice">מחיר ברירת מחדל (₪)</label>
+            <input type="number" id="clientDefaultPrice" min="0" step="any" inputmode="decimal" placeholder="אופציונלי">
+          </div>
+        </div>
+        <label class="toggle-row">
+          <span>דורש הזנת מוצא ויעד (מאיפה לאיפה)</span>
+          <input type="checkbox" id="clientRequiresRoute">
+        </label>
+        <div style="display:flex; gap:8px;">
+          <button type="submit" class="btn btn-primary" id="btnSaveClient">➕ הוסף לקוח</button>
+          <button type="button" class="btn btn-outline" id="btnCancelClientEdit" style="display:none;">ביטול</button>
+        </div>
+      </form>
+    </div>
 
-    // Helper: Format current time HH:MM
-    function getNowTimeStr() {
-      const d = new Date();
-      return d.toTimeString().slice(0, 5);
-    }
+    <div class="card">
+      <h2 class="card-title">רשימת לקוחות</h2>
+      <div id="clientsList"></div>
+    </div>
 
-    // Helper: Format current month YYYY-MM
-    function getCurrentMonthStr() {
-      const d = new Date();
-      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-    }
+    <div class="card">
+      <h2 class="card-title">גיבוי וניהול נתונים</h2>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
+        <button type="button" class="btn btn-outline btn-sm" id="btnBackup">⬇️ שמור גיבוי</button>
+        <button type="button" class="btn btn-outline btn-sm" id="btnRestoreTrigger">⬆️ שחזר מגיבוי</button>
+        <input type="file" id="restoreFileInput" accept=".json" style="display:none;">
+      </div>
+      <button type="button" class="btn btn-danger-outline btn-sm" id="btnResetAll" style="width:100%;">🗑️ איפוס נתוני דוגמה / מחיקת הכל</button>
+    </div>
+  </section>
+</main>
 
-    // Helper: Format date YYYY-MM-DD -> DD/MM/YYYY
-    function formatDateIL(dateStr) {
-      if (!dateStr) return '';
-      const [y, m, d] = dateStr.split('-');
-      return `${d}/${m}/${y}`;
-    }
+<nav class="bottom-nav">
+  <button class="nav-btn active" data-tab="tab-new">
+    <span class="icon">🚕</span>
+    <span>נסיעה חדשה</span>
+  </button>
+  <button class="nav-btn" data-tab="tab-report">
+    <span class="icon">📋</span>
+    <span>דוח חודשי</span>
+  </button>
+  <button class="nav-btn" data-tab="tab-clients">
+    <span class="icon">👥</span>
+    <span>לקוחות</span>
+  </button>
+</nav>
 
-    // Helper: Format currency
-    function formatILS(amount) {
-      const num = Number(amount) || 0;
-      return `₪${num.toLocaleString('he-IL', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`;
-    }
+<div id="toast"></div>
 
-    // Helper: Hebrew month name from YYYY-MM
-    function formatMonthHebrew(ym) {
-      if (!ym) return '';
-      const [y, m] = ym.split('-');
-      const months = ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר'];
-      return `${months[parseInt(m, 10) - 1]} ${y}`;
-    }
+<script>
+  const STORAGE_KEY_CLIENTS = 'taxi_billing_clients_v1';
+  const STORAGE_KEY_TRIPS = 'taxi_billing_trips_v1';
 
-    // Initialize App & Load Sample Data on First Visit
-    function initApp() {
-      try {
-        const isInit = localStorage.getItem(STORAGE_KEYS.INIT);
-        if (!isInit) {
-          seedSampleData();
-          localStorage.setItem(STORAGE_KEYS.INIT, 'true');
-        } else {
-          clients = JSON.parse(localStorage.getItem(STORAGE_KEYS.CLIENTS) || '[]');
-          rides = JSON.parse(localStorage.getItem(STORAGE_KEYS.RIDES) || '[]');
-        }
-      } catch (err) {
-        console.error('Error loading data:', err);
-        clients = [];
-        rides = [];
-      }
+  let clients = [];
+  let trips = [];
 
-      // Set default inputs
-      document.getElementById('ride-date').value = getTodayStr();
-      document.getElementById('ride-time').value = getNowTimeStr();
-      document.getElementById('report-month').value = getCurrentMonthStr();
+  function getTodayStr() {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
 
-      refreshAllUI();
-      switchTab('new-ride');
-    }
+  function getCurrentTimeStr() {
+    const d = new Date();
+    return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  }
 
-    // Seed realistic Hebrew sample data so the user can test immediately
-    function seedSampleData() {
-      const ym = getCurrentMonthStr();
+  function getCurrentMonthStr() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+  }
+
+  function formatDateHe(dateStr) {
+    if (!dateStr) return '';
+    const [y, m, d] = dateStr.split('-');
+    return `${d}/${m}/${y}`;
+  }
+
+  function formatCurrency(num) {
+    return '₪' + Number(num || 0).toLocaleString('he-IL', { maximumFractionDigits: 2 });
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2500);
+  }
+
+  function saveData() {
+    localStorage.setItem(STORAGE_KEY_CLIENTS, JSON.stringify(clients));
+    localStorage.setItem(STORAGE_KEY_TRIPS, JSON.stringify(trips));
+  }
+
+  function loadData() {
+    const savedClients = localStorage.getItem(STORAGE_KEY_CLIENTS);
+    const savedTrips = localStorage.getItem(STORAGE_KEY_TRIPS);
+
+    if (savedClients !== null && savedTrips !== null) {
+      clients = JSON.parse(savedClients);
+      trips = JSON.parse(savedTrips);
+    } else {
+      // Seed sample data on first visit
+      const month = getCurrentMonthStr();
       clients = [
-        {
-          id: 'c_sample_1',
-          name: 'חברת אלפא בע״מ',
-          phone: '050-1234567',
-          defaultPrice: '',
-          requiresRoute: true
-        },
-        {
-          id: 'c_sample_2',
-          name: 'דוד כהן',
-          phone: '052-7654321',
-          defaultPrice: 80,
-          requiresRoute: false
-        }
+        { id: 'c1', name: 'משרד עו״ד כהן (דוגמה)', phone: '', defaultPrice: 120, requiresRoute: false },
+        { id: 'c2', name: 'חברת הייטק אלפא (דוגמה)', phone: '', defaultPrice: '', requiresRoute: true }
       ];
-
-      rides = [
-        {
-          id: 'r_sample_1',
-          clientId: 'c_sample_1',
-          date: `${ym}-02`,
-          time: '08:15',
-          from: 'חולון, אזור התעשייה',
-          to: 'נתב״ג טרמינל 3',
-          price: 160,
-          notes: 'איסוף מנכ״ל לטיסה'
-        },
-        {
-          id: 'r_sample_2',
-          clientId: 'c_sample_2',
-          date: `${ym}-03`,
-          time: '09:00',
-          from: '',
-          to: '',
-          price: 80,
-          notes: 'נסיעה קבועה לקופת חולים'
-        },
-        {
-          id: 'r_sample_3',
-          clientId: 'c_sample_1',
-          date: `${ym}-05`,
-          time: '17:40',
-          from: 'תל אביב, רחוב הברזל',
-          to: 'ראשון לציון מערב',
-          price: 110,
-          notes: 'המתנה 10 דקות'
-        },
-        {
-          id: 'r_sample_4',
-          clientId: 'c_sample_2',
-          date: `${ym}-07`,
-          time: '11:30',
-          from: '',
-          to: '',
-          price: 80,
-          notes: 'חזרה הביתה'
-        }
+      trips = [
+        { id: 't1', clientId: 'c1', date: `${month}-02`, time: '08:15', origin: '', dest: '', price: 120, notes: 'נסיעת בוקר קבועה' },
+        { id: 't2', clientId: 'c1', date: `${month}-05`, time: '17:40', origin: '', dest: '', price: 140, notes: 'כולל המתנה 15 דקות' },
+        { id: 't3', clientId: 'c2', date: `${month}-06`, time: '06:30', origin: 'תל אביב, רוטשילד 22', dest: 'נתב״ג טרמינל 3', price: 210, notes: 'איסוף אורח מחו״ל' }
       ];
-
       saveData();
     }
+  }
 
-    function saveData() {
-      localStorage.setItem(STORAGE_KEYS.CLIENTS, JSON.stringify(clients));
-      localStorage.setItem(STORAGE_KEYS.RIDES, JSON.stringify(rides));
-    }
+  function getClientById(id) {
+    return clients.find(c => c.id === id);
+  }
 
-    function refreshAllUI() {
-      renderClientSelectors();
-      renderRecentRides();
-      renderClientsList();
-      renderReport();
-    }
+  function renderClientSelects() {
+    const tripSelect = document.getElementById('tripClient');
+    const reportSelect = document.getElementById('reportClient');
+    const prevTripVal = tripSelect.value;
+    const prevReportVal = reportSelect.value;
 
-    // =========================================================================
-    // NAVIGATION & TABS
-    // =========================================================================
-    function switchTab(tabName) {
-      // Hide all views
-      document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
-      document.getElementById(`view-${tabName}`).classList.remove('hidden');
-
-      // Update Desktop Tabs
-      document.querySelectorAll('.desk-tab').forEach(btn => {
-        btn.classList.remove('bg-taxi-400', 'text-navy-950');
-        btn.classList.add('text-slate-300', 'hover:text-white');
-      });
-      const activeDesk = document.getElementById(`desk-tab-${tabName}`);
-      if (activeDesk) {
-        activeDesk.classList.remove('text-slate-300', 'hover:text-white');
-        activeDesk.classList.add('bg-taxi-400', 'text-navy-950');
-      }
-
-      // Update Mobile Bottom Nav
-      document.querySelectorAll('.mob-tab').forEach(btn => {
-        btn.classList.remove('text-taxi-600');
-        btn.classList.add('text-slate-400');
-      });
-      const activeMob = document.getElementById(`mob-tab-${tabName}`);
-      if (activeMob) {
-        activeMob.classList.remove('text-slate-400');
-        activeMob.classList.add('text-taxi-600');
-      }
-
-      if (tabName === 'report') {
-        renderReport();
-      }
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    // =========================================================================
-    // VIEW 1: NEW RIDE LOGIC
-    // =========================================================================
-    function renderClientSelectors() {
-      const rideSelect = document.getElementById('ride-client');
-      const reportSelect = document.getElementById('report-client');
-      const chipsContainer = document.getElementById('client-quick-chips');
-
-      const currentRideClient = rideSelect.value;
-      const currentReportClient = reportSelect.value;
-
-      // Ride select
-      rideSelect.innerHTML = '<option value="">-- בחר לקוח --</option>';
+    tripSelect.innerHTML = '';
+    if (clients.length === 0) {
+      const opt = document.createElement('option');
+      opt.value = '';
+      opt.textContent = 'אין לקוחות — הוסף בלשונית לקוחות';
+      tripSelect.appendChild(opt);
+    } else {
       clients.forEach(c => {
         const opt = document.createElement('option');
         opt.value = c.id;
-        opt.textContent = c.name + (c.requiresRoute ? ' (מוצא/יעד)' : '');
-        rideSelect.appendChild(opt);
+        opt.textContent = c.name + (c.requiresRoute ? ' (כולל מסלול)' : '');
+        tripSelect.appendChild(opt);
       });
-      if (clients.some(c => c.id === currentRideClient)) {
-        rideSelect.value = currentRideClient;
-      }
-
-      // Quick chips
-      chipsContainer.innerHTML = '';
-      clients.forEach(c => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        const isSelected = rideSelect.value === c.id;
-        btn.className = `px-3.5 py-2 rounded-xl text-sm font-bold border transition ${
-          isSelected
-            ? 'bg-navy-900 text-taxi-400 border-navy-900 shadow-sm'
-            : 'bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200'
-        }`;
-        btn.textContent = c.name;
-        btn.onclick = () => {
-          rideSelect.value = c.id;
-          onRideClientChange();
-        };
-        chipsContainer.appendChild(btn);
-      });
-
-      // Report select
-      reportSelect.innerHTML = '<option value="all">כל הלקוחות</option>';
-      clients.forEach(c => {
-        const opt = document.createElement('option');
-        opt.value = c.id;
-        opt.textContent = c.name;
-        reportSelect.appendChild(opt);
-      });
-      if (currentReportClient === 'all' || clients.some(c => c.id === currentReportClient)) {
-        reportSelect.value = currentReportClient || 'all';
+      if (clients.some(c => c.id === prevTripVal)) {
+        tripSelect.value = prevTripVal;
       }
     }
 
-    function onRideClientChange() {
-      const clientId = document.getElementById('ride-client').value;
-      const client = clients.find(c => c.id === clientId);
-      const isEditing = !!document.getElementById('ride-id').value;
-
-      // Update chip active styles
-      renderClientSelectors();
-
-      const routeBox = document.getElementById('route-fields-container');
-      const hintBadge = document.getElementById('route-hint-badge');
-      const toggleBtn = document.getElementById('toggle-route-btn');
-
-      if (client) {
-        // Auto-fill default price if not editing an existing ride
-        if (!isEditing && client.defaultPrice !== '' && client.defaultPrice !== null && client.defaultPrice !== undefined) {
-          document.getElementById('ride-price').value = client.defaultPrice;
-        }
-
-        if (client.requiresRoute) {
-          routeBox.classList.remove('hidden');
-          hintBadge.textContent = 'לקוח זה דורש ציון מוצא ויעד';
-          toggleBtn.classList.add('hidden');
-        } else {
-          hintBadge.textContent = '';
-          toggleBtn.classList.remove('hidden');
-          if (!manualRouteOverride) {
-            routeBox.classList.add('hidden');
-            toggleBtn.textContent = '+ הוסף מאיפה לאיפה';
-          }
-        }
-      } else {
-        hintBadge.textContent = '';
-        toggleBtn.classList.remove('hidden');
-        if (!manualRouteOverride) {
-          routeBox.classList.add('hidden');
-        }
-      }
+    reportSelect.innerHTML = '<option value="ALL">כל הלקוחות</option>';
+    clients.forEach(c => {
+      const opt = document.createElement('option');
+      opt.value = c.id;
+      opt.textContent = c.name;
+      reportSelect.appendChild(opt);
+    });
+    if (prevReportVal && (prevReportVal === 'ALL' || clients.some(c => c.id === prevReportVal))) {
+      reportSelect.value = prevReportVal;
     }
 
-    function toggleRouteFieldsManually() {
-      manualRouteOverride = !manualRouteOverride;
-      const routeBox = document.getElementById('route-fields-container');
-      const toggleBtn = document.getElementById('toggle-route-btn');
-      if (manualRouteOverride) {
-        routeBox.classList.remove('hidden');
-        toggleBtn.textContent = 'הסתר מאיפה לאיפה';
-      } else {
-        routeBox.classList.add('hidden');
-        toggleBtn.textContent = '+ הוסף מאיפה לאיפה';
-      }
+    updateTripFormForClient();
+  }
+
+  function updateTripFormForClient() {
+    const clientId = document.getElementById('tripClient').value;
+    const client = getClientById(clientId);
+    const routeBox = document.getElementById('routeFields');
+    const originInput = document.getElementById('tripOrigin');
+    const destInput = document.getElementById('tripDest');
+    const priceInput = document.getElementById('tripPrice');
+
+    if (client && client.requiresRoute) {
+      routeBox.classList.add('visible');
+      originInput.required = true;
+      destInput.required = true;
+    } else {
+      routeBox.classList.remove('visible');
+      originInput.required = false;
+      destInput.required = false;
+      originInput.value = '';
+      destInput.value = '';
     }
 
-    function setNowTime() {
-      document.getElementById('ride-time').value = getNowTimeStr();
-      showToast('השעה עודכנה לעכשיו');
+    if (client && client.defaultPrice !== '' && client.defaultPrice !== null && client.defaultPrice !== undefined) {
+      priceInput.value = client.defaultPrice;
+    } else if (!priceInput.value) {
+      priceInput.value = '';
     }
+  }
 
-    function handleRideSubmit(e) {
-      e.preventDefault();
-      const id = document.getElementById('ride-id').value;
-      const clientId = document.getElementById('ride-client').value;
-      const date = document.getElementById('ride-date').value;
-      const time = document.getElementById('ride-time').value;
-      const from = document.getElementById('ride-from').value.trim();
-      const to = document.getElementById('ride-to').value.trim();
-      const price = parseFloat(document.getElementById('ride-price').value);
-      const notes = document.getElementById('ride-notes').value.trim();
+  function createTripElement(t, showClientName = true) {
+    const client = getClientById(t.clientId);
+    const div = document.createElement('div');
+    div.className = 'trip-item';
 
-      if (!clientId || !date || !time || isNaN(price)) {
-        showToast('אנא מלא את כל שדות החובה');
-        return;
-      }
+    const routeHtml = (t.origin || t.dest)
+      ? `<div class="item-route">📍 ${escapeHtml(t.origin || '—')} ⬅️ ${escapeHtml(t.dest || '—')}</div>`
+      : '';
+    const notesHtml = t.notes
+      ? `<div class="item-notes">📝 ${escapeHtml(t.notes)}</div>`
+      : '';
 
-      if (id) {
-        const idx = rides.findIndex(r => r.id === id);
-        if (idx !== -1) {
-          rides[idx] = { id, clientId, date, time, from, to, price, notes };
-        }
-        showToast('הנסיעה עודכנה בהצלחה!');
-      } else {
-        rides.push({
-          id: 'r_' + Date.now(),
-          clientId,
-          date,
-          time,
-          from,
-          to,
-          price,
-          notes
-        });
-        showToast('הנסיעה נשמרה בהצלחה!');
-      }
+    div.innerHTML = `
+      <div class="item-main">
+        <div class="item-header">
+          <span>${formatDateHe(t.date)} • ${t.time}</span>
+          ${showClientName ? `<span class="badge">${escapeHtml(client ? client.name : 'לקוח שנמחק')}</span>` : ''}
+        </div>
+        ${routeHtml}
+        ${notesHtml}
+      </div>
+      <div class="item-right">
+        <div class="price-tag">${formatCurrency(t.price)}</div>
+        <button type="button" class="btn btn-danger-outline btn-sm no-print" onclick="deleteTrip('${t.id}')">מחק</button>
+      </div>
+    `;
+    return div;
+  }
 
-      saveData();
-      resetRideForm();
-      refreshAllUI();
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function renderRecentTrips() {
+    const container = document.getElementById('recentTripsList');
+    container.innerHTML = '';
+    const sorted = [...trips].sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time)).slice(0, 5);
+    if (sorted.length === 0) {
+      container.innerHTML = '<div class="empty-state">עדיין לא הוזנו נסיעות.</div>';
+      return;
     }
+    sorted.forEach(t => container.appendChild(createTripElement(t, true)));
+  }
 
-    function resetRideForm() {
-      document.getElementById('ride-id').value = '';
-      document.getElementById('ride-form').reset();
-      document.getElementById('ride-date').value = getTodayStr();
-      document.getElementById('ride-time').value = getNowTimeStr();
-      document.getElementById('ride-form-title').innerHTML = '<span class="w-2 h-6 bg-taxi-500 rounded-full inline-block"></span> הזנת נסיעה חדשה';
-      document.getElementById('ride-submit-text').textContent = 'שמור נסיעה';
-      document.getElementById('cancel-edit-ride-btn').classList.add('hidden');
-      manualRouteOverride = false;
-      onRideClientChange();
+  function getFilteredReportTrips() {
+    const month = document.getElementById('reportMonth').value;
+    const clientId = document.getElementById('reportClient').value;
+    return trips
+      .filter(t => (!month || t.date.startsWith(month)) && (clientId === 'ALL' || t.clientId === clientId))
+      .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+  }
+
+  function renderReport() {
+    const filtered = getFilteredReportTrips();
+    const container = document.getElementById('reportTripsList');
+    const clientId = document.getElementById('reportClient').value;
+    const month = document.getElementById('reportMonth').value;
+    const client = clientId === 'ALL' ? null : getClientById(clientId);
+
+    const total = filtered.reduce((sum, t) => sum + Number(t.price || 0), 0);
+    document.getElementById('statCount').textContent = filtered.length;
+    document.getElementById('statTotal').textContent = formatCurrency(total);
+
+    document.getElementById('printSubtitle').textContent =
+      `לקוח: ${client ? client.name : 'כל הלקוחות'} | חודש: ${month}`;
+
+    container.innerHTML = '';
+    if (filtered.length === 0) {
+      container.innerHTML = '<div class="empty-state">אין נסיעות בחודש ובסינון שנבחרו.</div>';
+      return;
     }
+    filtered.forEach(t => container.appendChild(createTripElement(t, clientId === 'ALL')));
+  }
 
-    function editRide(rideId) {
-      const r = rides.find(item => item.id === rideId);
-      if (!r) return;
-
-      switchTab('new-ride');
-      document.getElementById('ride-id').value = r.id;
-      document.getElementById('ride-client').value = r.clientId;
-      document.getElementById('ride-date').value = r.date;
-      document.getElementById('ride-time').value = r.time;
-      document.getElementById('ride-from').value = r.from || '';
-      document.getElementById('ride-to').value = r.to || '';
-      document.getElementById('ride-price').value = r.price;
-      document.getElementById('ride-notes').value = r.notes || '';
-
-      if (r.from || r.to) {
-        manualRouteOverride = true;
-        document.getElementById('route-fields-container').classList.remove('hidden');
-      }
-
-      onRideClientChange();
-
-      document.getElementById('ride-form-title').innerHTML = '<span class="w-2 h-6 bg-blue-500 rounded-full inline-block"></span> עריכת נסיעה';
-      document.getElementById('ride-submit-text').textContent = 'עדכן נסיעה';
-      document.getElementById('cancel-edit-ride-btn').classList.remove('hidden');
+  function renderClients() {
+    const container = document.getElementById('clientsList');
+    container.innerHTML = '';
+    if (clients.length === 0) {
+      container.innerHTML = '<div class="empty-state">אין לקוחות רשומים. הוסף לקוח למעלה.</div>';
+      return;
     }
-
-    function deleteRide(rideId) {
-      openModal('מחיקת נסיעה', 'האם אתה בטוח שברצונך למחוק את הנסיעה הזו?', () => {
-        rides = rides.filter(r => r.id !== rideId);
-        saveData();
-        refreshAllUI();
-        showToast('הנסיעה נמחקה');
-      });
-    }
-
-    function renderRecentRides() {
-      const container = document.getElementById('recent-rides-list');
-      const sorted = [...rides].sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time)).slice(0, 6);
-
-      if (sorted.length === 0) {
-        container.innerHTML = '<p class="text-sm text-slate-400 text-center py-4">עדיין לא הוזנו נסיעות.</p>';
-        return;
-      }
-
-      container.innerHTML = sorted.map(r => {
-        const client = clients.find(c => c.id === r.clientId);
-        const clientName = client ? client.name : 'לקוח שנמחק';
-        const routeHtml = (r.from || r.to)
-          ? `<div class="text-xs text-amber-800 bg-amber-50 border border-amber-200/70 rounded-lg px-2.5 py-1 mt-1.5 inline-block font-medium">📍 ${escapeHtml(r.from || '?')} ← ${escapeHtml(r.to || '?')}</div>`
-          : '';
-        const notesHtml = r.notes
-          ? `<p class="text-xs text-slate-500 mt-1">${escapeHtml(r.notes)}</p>`
-          : '';
-
-        return `
-          <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/50 flex items-start justify-between gap-3">
-            <div class="min-w-0">
-              <div class="flex items-center gap-2 flex-wrap">
-                <span class="font-bold text-navy-900 text-sm">${escapeHtml(clientName)}</span>
-                <span class="text-xs text-slate-500 font-medium">${formatDateIL(r.date)} | ${r.time}</span>
-              </div>
-              ${routeHtml}
-              ${notesHtml}
-            </div>
-            <div class="flex flex-col items-end shrink-0 gap-2">
-              <span class="font-extrabold text-navy-900 text-base">${formatILS(r.price)}</span>
-              <div class="flex items-center gap-1.5">
-                <button onclick="editRide('${r.id}')" class="text-xs font-semibold text-blue-600 bg-blue-50 hover:bg-blue-100 px-2.5 py-1 rounded-lg">ערוך</button>
-                <button onclick="deleteRide('${r.id}')" class="text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 px-2.5 py-1 rounded-lg">מחק</button>
-              </div>
-            </div>
+    clients.forEach(c => {
+      const div = document.createElement('div');
+      div.className = 'client-item';
+      div.innerHTML = `
+        <div class="item-main">
+          <div class="item-header">
+            <span>${escapeHtml(c.name)}</span>
+            ${c.requiresRoute ? '<span class="badge">כולל מוצא ויעד</span>' : ''}
           </div>
-        `;
-      }).join('');
-    }
-
-    // =========================================================================
-    // VIEW 2: MONTHLY REPORT & EXPORTS
-    // =========================================================================
-    function getFilteredReportRides() {
-      const month = document.getElementById('report-month').value;
-      const clientId = document.getElementById('report-client').value;
-
-      return rides
-        .filter(r => {
-          const matchesMonth = !month || r.date.startsWith(month);
-          const matchesClient = clientId === 'all' || r.clientId === clientId;
-          return matchesMonth && matchesClient;
-        })
-        .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
-    }
-
-    function renderReport() {
-      const filtered = getFilteredReportRides();
-      const month = document.getElementById('report-month').value;
-      const clientId = document.getElementById('report-client').value;
-      const selectedClient = clients.find(c => c.id === clientId);
-
-      // Update Print Header Info
-      document.getElementById('print-client-name').textContent = `לקוח: ${selectedClient ? selectedClient.name : 'כל הלקוחות'}`;
-      document.getElementById('print-month-label').textContent = `חודש: ${formatMonthHebrew(month)}`;
-      document.getElementById('print-generated-date').textContent = formatDateIL(getTodayStr());
-
-      // KPIs
-      const totalAmount = filtered.reduce((sum, r) => sum + (Number(r.price) || 0), 0);
-      document.getElementById('kpi-total-rides').textContent = filtered.length;
-      document.getElementById('kpi-total-amount').textContent = formatILS(totalAmount);
-
-      const mobileContainer = document.getElementById('report-rides-mobile');
-      const tableBody = document.getElementById('report-rides-table-body');
-      const tableFoot = document.getElementById('report-rides-table-foot');
-      const emptyState = document.getElementById('report-empty-state');
-
-      if (filtered.length === 0) {
-        mobileContainer.innerHTML = '';
-        tableBody.innerHTML = '';
-        tableFoot.innerHTML = '';
-        emptyState.classList.remove('hidden');
-        return;
-      }
-
-      emptyState.classList.add('hidden');
-
-      // Render Mobile Cards
-      mobileContainer.innerHTML = filtered.map(r => {
-        const c = clients.find(item => item.id === r.clientId);
-        const cName = c ? c.name : 'לקוח שנמחק';
-        const routeHtml = (r.from || r.to)
-          ? `<div class="text-xs text-amber-800 bg-amber-50 rounded-lg px-2.5 py-1 mt-1.5 font-medium">📍 ${escapeHtml(r.from || '?')} ← ${escapeHtml(r.to || '?')}</div>`
-          : '';
-        return `
-          <div class="p-4 flex justify-between items-start gap-3">
-            <div class="min-w-0">
-              <div class="text-xs font-bold text-slate-500">${formatDateIL(r.date)} • ${r.time}</div>
-              ${clientId === 'all' ? `<div class="font-bold text-navy-900 text-sm mt-0.5">${escapeHtml(cName)}</div>` : ''}
-              ${routeHtml}
-              ${r.notes ? `<p class="text-xs text-slate-600 mt-1">${escapeHtml(r.notes)}</p>` : ''}
-            </div>
-            <div class="flex flex-col items-end shrink-0 gap-2">
-              <span class="font-extrabold text-navy-900 text-base">${formatILS(r.price)}</span>
-              <div class="flex gap-1.5">
-                <button onclick="editRide('${r.id}')" class="text-xs font-semibold text-blue-600 bg-blue-50 px-2 py-1 rounded-lg">ערוך</button>
-                <button onclick="deleteRide('${r.id}')" class="text-xs font-semibold text-rose-600 bg-rose-50 px-2 py-1 rounded-lg">מחק</button>
-              </div>
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      // Render Desktop / Print Table
-      tableBody.innerHTML = filtered.map(r => {
-        const c = clients.find(item => item.id === r.clientId);
-        const cName = c ? c.name : 'לקוח שנמחק';
-        const routeText = (r.from || r.to) ? `${escapeHtml(r.from || '')} ← ${escapeHtml(r.to || '')}` : '—';
-        return `
-          <tr class="hover:bg-slate-50/80">
-            <td class="py-3 px-4 font-medium whitespace-nowrap">${formatDateIL(r.date)}</td>
-            <td class="py-3 px-4 font-medium whitespace-nowrap">${r.time}</td>
-            <td class="py-3 px-4 font-semibold text-navy-900">${escapeHtml(cName)}</td>
-            <td class="py-3 px-4 text-slate-700">${routeText}</td>
-            <td class="py-3 px-4 text-slate-600">${escapeHtml(r.notes || '—')}</td>
-            <td class="py-3 px-4 font-bold text-navy-900 whitespace-nowrap">${formatILS(r.price)}</td>
-            <td class="py-3 px-4 whitespace-nowrap no-print">
-              <button onclick="editRide('${r.id}')" class="text-xs font-semibold text-blue-600 hover:underline ml-2">ערוך</button>
-              <button onclick="deleteRide('${r.id}')" class="text-xs font-semibold text-rose-600 hover:underline">מחק</button>
-            </td>
-          </tr>
-        `;
-      }).join('');
-
-      tableFoot.innerHTML = `
-        <tr>
-          <td colspan="5" class="py-3.5 px-4 text-left font-bold">סה״כ לגבייה (${filtered.length} נסיעות):</td>
-          <td class="py-3.5 px-4 font-extrabold text-lg text-navy-900">${formatILS(totalAmount)}</td>
-          <td class="no-print"></td>
-        </tr>
-      `;
-    }
-
-    // Build formatted Hebrew summary text for WhatsApp / Copy
-    function buildReportSummaryText() {
-      const filtered = getFilteredReportRides();
-      const month = document.getElementById('report-month').value;
-      const clientId = document.getElementById('report-client').value;
-      const client = clients.find(c => c.id === clientId);
-      const totalAmount = filtered.reduce((sum, r) => sum + (Number(r.price) || 0), 0);
-
-      let lines = [];
-      lines.push(`🚕 *פירוט נסיעות - ${formatMonthHebrew(month)}*`);
-      if (client) {
-        lines.push(`👤 לקוח: *${client.name}*`);
-      } else {
-        lines.push(`👤 דוח מרוכז: *כל הלקוחות*`);
-      }
-      lines.push(`────────────────`);
-
-      filtered.forEach((r, idx) => {
-        const c = clients.find(item => item.id === r.clientId);
-        let row = `${idx + 1}. ${formatDateIL(r.date)} (${r.time})`;
-        if (!client && c) row += ` - ${c.name}`;
-        row += ` | *${formatILS(r.price)}*`;
-        if (r.from || r.to) row += `\n   📍 ${r.from || '?'} ← ${r.to || '?'}`;
-        if (r.notes) row += `\n   📝 ${r.notes}`;
-        lines.push(row);
-      });
-
-      lines.push(`────────────────`);
-      lines.push(`📊 סה״כ נסיעות: ${filtered.length}`);
-      lines.push(`💰 *סה״כ לתשלום: ${formatILS(totalAmount)}*`);
-
-      return lines.join('\n');
-    }
-
-    function shareWhatsApp() {
-      const filtered = getFilteredReportRides();
-      if (filtered.length === 0) {
-        showToast('אין נסיעות לשליחה בדוח זה');
-        return;
-      }
-
-      const text = buildReportSummaryText();
-      const clientId = document.getElementById('report-client').value;
-      const client = clients.find(c => c.id === clientId);
-
-      let phoneClean = '';
-      if (client && client.phone) {
-        phoneClean = client.phone.replace(/\D/g, '');
-        if (phoneClean.startsWith('0')) {
-          phoneClean = '972' + phoneClean.slice(1);
-        }
-      }
-
-      const url = phoneClean
-        ? `https://wa.me/${phoneClean}?text=${encodeURIComponent(text)}`
-        : `https://wa.me/?text=${encodeURIComponent(text)}`;
-
-      window.open(url, '_blank');
-    }
-
-    function copyReportText() {
-      const filtered = getFilteredReportRides();
-      if (filtered.length === 0) {
-        showToast('אין נסיעות להעתקה');
-        return;
-      }
-      const text = buildReportSummaryText();
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      try {
-        document.execCommand('copy');
-        showToast('סיכום הדוח הועתק ללוח!');
-      } catch (err) {
-        showToast('לא ניתן להעתיק אוטומטית');
-      }
-      document.body.removeChild(ta);
-    }
-
-    function printReport() {
-      const filtered = getFilteredReportRides();
-      if (filtered.length === 0) {
-        showToast('אין נסיעות להדפסה');
-        return;
-      }
-      window.print();
-    }
-
-    function exportCSV() {
-      const filtered = getFilteredReportRides();
-      if (filtered.length === 0) {
-        showToast('אין נסיעות לייצוא');
-        return;
-      }
-
-      const month = document.getElementById('report-month').value;
-      const clientId = document.getElementById('report-client').value;
-      const client = clients.find(c => c.id === clientId);
-
-      const headers = ['תאריך', 'שעה', 'לקוח', 'מוצא (מאיפה)', 'יעד (לאיפה)', 'הערות', 'מחיר (₪)'];
-      const rows = filtered.map(r => {
-        const c = clients.find(item => item.id === r.clientId);
-        return [
-          formatDateIL(r.date),
-          r.time,
-          c ? c.name : '',
-          r.from || '',
-          r.to || '',
-          r.notes || '',
-          r.price
-        ].map(val => `"${String(val).replace(/"/g, '""')}"`).join(',');
-      });
-
-      const totalAmount = filtered.reduce((sum, r) => sum + (Number(r.price) || 0), 0);
-      rows.push(`"","","","","","סה״כ לגבייה","${totalAmount}"`);
-
-      // UTF-8 with BOM so Excel opens Hebrew cleanly
-      const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\n');
-      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      const fileName = `דוח_נסיעות_${client ? client.name.replace(/\s+/g, '_') : 'כל_הלקוחות'}_${month}.csv`;
-      a.download = fileName;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      showToast('קובץ האקסל (CSV) הורד בהצלחה');
-    }
-
-    // =========================================================================
-    // VIEW 3: CLIENTS MANAGEMENT & BACKUP
-    // =========================================================================
-    function handleClientSubmit(e) {
-      e.preventDefault();
-      const id = document.getElementById('client-id').value;
-      const name = document.getElementById('client-name').value.trim();
-      const phone = document.getElementById('client-phone').value.trim();
-      const defaultPriceRaw = document.getElementById('client-default-price').value;
-      const defaultPrice = defaultPriceRaw !== '' ? parseFloat(defaultPriceRaw) : '';
-      const requiresRoute = document.getElementById('client-requires-route').checked;
-
-      if (!name) return;
-
-      if (id) {
-        const idx = clients.findIndex(c => c.id === id);
-        if (idx !== -1) {
-          clients[idx] = { id, name, phone, defaultPrice, requiresRoute };
-        }
-        showToast('פרטי הלקוח עודכנו');
-      } else {
-        clients.push({
-          id: 'c_' + Date.now(),
-          name,
-          phone,
-          defaultPrice,
-          requiresRoute
-        });
-        showToast('לקוח חדש נוסף בהצלחה!');
-      }
-
-      saveData();
-      resetClientForm();
-      refreshAllUI();
-    }
-
-    function resetClientForm() {
-      document.getElementById('client-id').value = '';
-      document.getElementById('client-form').reset();
-      document.getElementById('client-form-title').innerHTML = '<span class="w-2 h-6 bg-taxi-500 rounded-full inline-block"></span> הוספת לקוח קבוע';
-      document.getElementById('client-submit-text').textContent = 'שמור לקוח';
-      document.getElementById('cancel-edit-client-btn').classList.add('hidden');
-    }
-
-    function editClient(clientId) {
-      const c = clients.find(item => item.id === clientId);
-      if (!c) return;
-
-      document.getElementById('client-id').value = c.id;
-      document.getElementById('client-name').value = c.name;
-      document.getElementById('client-phone').value = c.phone || '';
-      document.getElementById('client-default-price').value = c.defaultPrice !== '' ? c.defaultPrice : '';
-      document.getElementById('client-requires-route').checked = !!c.requiresRoute;
-
-      document.getElementById('client-form-title').innerHTML = '<span class="w-2 h-6 bg-blue-500 rounded-full inline-block"></span> עריכת לקוח';
-      document.getElementById('client-submit-text').textContent = 'עדכן לקוח';
-      document.getElementById('cancel-edit-client-btn').classList.remove('hidden');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function deleteClient(clientId) {
-      const c = clients.find(item => item.id === clientId);
-      if (!c) return;
-      openModal(
-        'מחיקת לקוח',
-        `האם למחוק את "${c.name}"? (נסיעות עבר של לקוח זה יישארו בהיסטוריה).`,
-        () => {
-          clients = clients.filter(item => item.id !== clientId);
-          saveData();
-          refreshAllUI();
-          showToast('הלקוח נמחק');
-        }
-      );
-    }
-
-    function renderClientsList() {
-      const container = document.getElementById('clients-list');
-      if (clients.length === 0) {
-        container.innerHTML = '<p class="text-sm text-slate-400 text-center py-4">אין לקוחות רשומים. הוסף לקוח למעלה.</p>';
-        return;
-      }
-
-      container.innerHTML = clients.map(c => `
-        <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50 flex items-center justify-between gap-3">
-          <div class="min-w-0">
-            <div class="font-bold text-navy-900 text-base">${escapeHtml(c.name)}</div>
-            <div class="flex flex-wrap items-center gap-2 mt-1">
-              ${c.requiresRoute ? '<span class="text-xs font-bold bg-amber-100 text-amber-900 px-2 py-0.5 rounded-md">📍 דורש מוצא ויעד</span>' : ''}
-              ${c.defaultPrice !== '' ? `<span class="text-xs font-semibold bg-slate-200 text-slate-700 px-2 py-0.5 rounded-md">מחיר קבוע: ${formatILS(c.defaultPrice)}</span>` : ''}
-              ${c.phone ? `<span class="text-xs text-slate-500" dir="ltr">${escapeHtml(c.phone)}</span>` : ''}
-            </div>
-          </div>
-          <div class="flex items-center gap-1.5 shrink-0">
-            <button onclick="editClient('${c.id}')" class="text-xs font-semibold text-blue-600 bg-blue-50 hover:bg-blue-100 px-3 py-1.5 rounded-lg">ערוך</button>
-            <button onclick="deleteClient('${c.id}')" class="text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 px-3 py-1.5 rounded-lg">מחק</button>
+          <div class="item-meta">
+            ${c.phone ? `📞 ${escapeHtml(c.phone)} ` : ''}
+            ${c.defaultPrice ? `• ברירת מחדל: ${formatCurrency(c.defaultPrice)}` : ''}
           </div>
         </div>
-      `).join('');
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="btn btn-outline btn-sm" onclick="startEditClient('${c.id}')">ערוך</button>
+          <button type="button" class="btn btn-danger-outline btn-sm" onclick="deleteClient('${c.id}')">מחק</button>
+        </div>
+      `;
+      container.appendChild(div);
+    });
+  }
+
+  function deleteTrip(id) {
+    if (!confirm('למחוק את הנסיעה הזו?')) return;
+    trips = trips.filter(t => t.id !== id);
+    saveData();
+    renderRecentTrips();
+    renderReport();
+    showToast('הנסיעה נמחקה');
+  }
+
+  function startEditClient(id) {
+    const c = getClientById(id);
+    if (!c) return;
+    document.getElementById('editClientId').value = c.id;
+    document.getElementById('clientName').value = c.name;
+    document.getElementById('clientPhone').value = c.phone || '';
+    document.getElementById('clientDefaultPrice').value = c.defaultPrice || '';
+    document.getElementById('clientRequiresRoute').checked = !!c.requiresRoute;
+    document.getElementById('clientFormTitle').textContent = 'עריכת לקוח';
+    document.getElementById('btnSaveClient').textContent = '💾 שמור שינויים';
+    document.getElementById('btnCancelClientEdit').style.display = 'inline-flex';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function resetClientForm() {
+    document.getElementById('clientForm').reset();
+    document.getElementById('editClientId').value = '';
+    document.getElementById('clientFormTitle').textContent = 'הוספת לקוח חדש';
+    document.getElementById('btnSaveClient').textContent = '➕ הוסף לקוח';
+    document.getElementById('btnCancelClientEdit').style.display = 'none';
+  }
+
+  function deleteClient(id) {
+    if (!confirm('למחוק את הלקוח? (הנסיעות הקיימות שלו יישמרו בדוח)')) return;
+    clients = clients.filter(c => c.id !== id);
+    saveData();
+    renderClientSelects();
+    renderClients();
+    renderReport();
+    showToast('הלקוח נמחק');
+  }
+
+  // Event Listeners
+  document.getElementById('tripClient').addEventListener('change', () => {
+    document.getElementById('tripPrice').value = '';
+    updateTripFormForClient();
+  });
+
+  document.getElementById('btnNow').addEventListener('click', () => {
+    document.getElementById('tripDate').value = getTodayStr();
+    document.getElementById('tripTime').value = getCurrentTimeStr();
+  });
+
+  document.getElementById('tripForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const clientId = document.getElementById('tripClient').value;
+    if (!clientId) {
+      showToast('יש להוסיף לקוח קודם בלשונית לקוחות');
+      return;
+    }
+    const newTrip = {
+      id: 't_' + Date.now(),
+      clientId,
+      date: document.getElementById('tripDate').value,
+      time: document.getElementById('tripTime').value,
+      origin: document.getElementById('tripOrigin').value.trim(),
+      dest: document.getElementById('tripDest').value.trim(),
+      price: parseFloat(document.getElementById('tripPrice').value) || 0,
+      notes: document.getElementById('tripNotes').value.trim()
+    };
+    trips.push(newTrip);
+    saveData();
+
+    document.getElementById('tripOrigin').value = '';
+    document.getElementById('tripDest').value = '';
+    document.getElementById('tripNotes').value = '';
+    document.getElementById('tripTime').value = getCurrentTimeStr();
+    updateTripFormForClient();
+
+    renderRecentTrips();
+    renderReport();
+    showToast('הנסיעה נשמרה בהצלחה!');
+  });
+
+  document.getElementById('clientForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const editId = document.getElementById('editClientId').value;
+    const name = document.getElementById('clientName').value.trim();
+    const phone = document.getElementById('clientPhone').value.trim();
+    const defaultPriceRaw = document.getElementById('clientDefaultPrice').value;
+    const defaultPrice = defaultPriceRaw !== '' ? parseFloat(defaultPriceRaw) : '';
+    const requiresRoute = document.getElementById('clientRequiresRoute').checked;
+
+    if (editId) {
+      const idx = clients.findIndex(c => c.id === editId);
+      if (idx !== -1) {
+        clients[idx] = { ...clients[idx], name, phone, defaultPrice, requiresRoute };
+      }
+      showToast('פרטי הלקוח עודכנו');
+    } else {
+      clients.push({ id: 'c_' + Date.now(), name, phone, defaultPrice, requiresRoute });
+      showToast('לקוח חדש נוסף');
     }
 
-    // Backup & Restore JSON
-    function exportBackupJSON() {
-      const payload = {
-        exportedAt: new Date().toISOString(),
-        clients,
-        rides
-      };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `גיבוי_יומן_מונית_${getTodayStr()}.json`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      showToast('קובץ הגיבוי הורד בהצלחה');
-    }
+    saveData();
+    resetClientForm();
+    renderClientSelects();
+    renderClients();
+    renderReport();
+  });
 
-    function importBackupJSON(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        try {
-          const data = JSON.parse(ev.target.result);
-          if (Array.isArray(data.clients) && Array.isArray(data.rides)) {
-            clients = data.clients;
-            rides = data.rides;
-            saveData();
-            refreshAllUI();
-            showToast('הנתונים שוחזרו בהצלחה!');
-          } else {
-            showToast('קובץ הגיבוי אינו תקין');
-          }
-        } catch (err) {
-          showToast('שגיאה בקריאת קובץ הגיבוי');
-        }
-      };
-      reader.readAsText(file);
-      e.target.value = '';
-    }
+  document.getElementById('btnCancelClientEdit').addEventListener('click', resetClientForm);
 
-    function confirmClearAllData() {
-      openModal(
-        'איפוס כל הנתונים',
-        'פעולה זו תמחק את כל הלקוחות וכל הנסיעות (כולל נתוני הדוגמה) כדי שתוכל להתחיל מאפס. להמשיך?',
-        () => {
-          clients = [];
-          rides = [];
-          saveData();
-          refreshAllUI();
-          showToast('כל הנתונים אופסו בהצלחה');
-        }
-      );
-    }
+  document.getElementById('reportMonth').addEventListener('change', renderReport);
+  document.getElementById('reportClient').addEventListener('change', renderReport);
 
-    // =========================================================================
-    // UI UTILITIES (TOAST, MODAL, ESCAPE HTML)
-    // =========================================================================
-    let toastTimer = null;
-    function showToast(msg) {
-      const toast = document.getElementById('toast');
-      document.getElementById('toast-message').textContent = msg;
-      toast.classList.remove('opacity-0', 'translate-y-[-10px]', 'pointer-events-none');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        toast.classList.add('opacity-0', 'translate-y-[-10px]', 'pointer-events-none');
-      }, 2600);
+  // WhatsApp Share
+  document.getElementById('btnWhatsapp').addEventListener('click', () => {
+    const filtered = getFilteredReportTrips();
+    if (filtered.length === 0) {
+      showToast('אין נסיעות לשליחה בדוח זה');
+      return;
     }
+    const month = document.getElementById('reportMonth').value;
+    const clientId = document.getElementById('reportClient').value;
+    const client = clientId === 'ALL' ? null : getClientById(clientId);
+    const total = filtered.reduce((sum, t) => sum + Number(t.price || 0), 0);
 
-    function openModal(title, body, onConfirm) {
-      document.getElementById('modal-title').textContent = title;
-      document.getElementById('modal-body').textContent = body;
-      modalCallback = onConfirm;
-      const modal = document.getElementById('confirm-modal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
+    let msg = `*דוח נסיעות חודשי - ${month}*
+`;
+    if (client) msg += `לקוח: ${client.name}
+`;
+    msg += `------------------
+`;
 
-    function closeModal() {
-      const modal = document.getElementById('confirm-modal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-      modalCallback = null;
-    }
-
-    document.getElementById('modal-confirm-btn').addEventListener('click', () => {
-      if (typeof modalCallback === 'function') modalCallback();
-      closeModal();
+    filtered.forEach((t, idx) => {
+      const c = getClientById(t.clientId);
+      msg += `${idx + 1}. ${formatDateHe(t.date)} (${t.time})`;
+      if (!client && c) msg += ` - ${c.name}`;
+      msg += ` | *${formatCurrency(t.price)}*
+`;
+      if (t.origin || t.dest) msg += `   מסלול: ${t.origin} ⬅️ ${t.dest}
+`;
+      if (t.notes) msg += `   הערה: ${t.notes}
+`;
     });
 
-    function escapeHtml(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+    msg += `------------------
+`;
+    msg += `סה״כ נסיעות: ${filtered.length}
+`;
+    msg += `*סה״כ לתשלום: ${formatCurrency(total)}*`;
+
+    let phoneParam = '';
+    if (client && client.phone) {
+      let digits = client.phone.replace(/\D/g, '');
+      if (digits.startsWith('0')) digits = '972' + digits.slice(1);
+      phoneParam = digits;
     }
 
-    // Start Application
-    window.addEventListener('DOMContentLoaded', initApp);
-  </script>
+    const url = `https://wa.me/${phoneParam}?text=${encodeURIComponent(msg)}`;
+    window.open(url, '_blank');
+  });
+
+  // Print / PDF
+  document.getElementById('btnPrint').addEventListener('click', () => {
+    window.print();
+  });
+
+  // CSV Export (Excel-safe UTF-8 with BOM)
+  document.getElementById('btnCsv').addEventListener('click', () => {
+    const filtered = getFilteredReportTrips();
+    if (filtered.length === 0) {
+      showToast('אין נסיעות לייצוא');
+      return;
+    }
+    const month = document.getElementById('reportMonth').value;
+    const headers = ['תאריך', 'שעה', 'לקוח', 'מוצא', 'יעד', 'הערות', 'מחיר'];
+    const rows = filtered.map(t => {
+      const c = getClientById(t.clientId);
+      return [
+        formatDateHe(t.date),
+        t.time,
+        c ? c.name : '',
+        t.origin || '',
+        t.dest || '',
+        t.notes || '',
+        t.price
+      ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(',');
+    });
+
+    const total = filtered.reduce((sum, t) => sum + Number(t.price || 0), 0);
+    rows.push(`"סה״כ","","","","","","${total}"`);
+
+    const csvContent = '﻿' + [headers.join(','), ...rows].join('
+');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = `taxi-report-${month}.csv`;
+    link.click();
+    showToast('קובץ אקסל (CSV) הורד');
+  });
+
+  // Backup & Restore
+  document.getElementById('btnBackup').addEventListener('click', () => {
+    const data = { clients, trips, exportedAt: new Date().toISOString() };
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = `taxi-backup-${getTodayStr()}.json`;
+    link.click();
+    showToast('קובץ הגיבוי נשמר');
+  });
+
+  document.getElementById('btnRestoreTrigger').addEventListener('click', () => {
+    document.getElementById('restoreFileInput').click();
+  });
+
+  document.getElementById('restoreFileInput').addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      try {
+        const parsed = JSON.parse(ev.target.result);
+        if (Array.isArray(parsed.clients) && Array.isArray(parsed.trips)) {
+          clients = parsed.clients;
+          trips = parsed.trips;
+          saveData();
+          renderClientSelects();
+          renderClients();
+          renderRecentTrips();
+          renderReport();
+          showToast('הנתונים שוחזרו בהצלחה!');
+        } else {
+          showToast('קובץ גיבוי לא תקין');
+        }
+      } catch {
+        showToast('שגיאה בקריאת קובץ הגיבוי');
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  });
+
+  document.getElementById('btnResetAll').addEventListener('click', () => {
+    if (!confirm('האם למחוק את כל הלקוחות והנסיעות (כולל נתוני הדוגמה) ולהתחיל נקי?')) return;
+    clients = [];
+    trips = [];
+    saveData();
+    renderClientSelects();
+    renderClients();
+    renderRecentTrips();
+    renderReport();
+    showToast('כל הנתונים נמחקו');
+  });
+
+  // Bottom Navigation
+  document.querySelectorAll('.nav-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(btn.dataset.tab).classList.add('active');
+      if (btn.dataset.tab === 'tab-report') renderReport();
+    });
+  });
+
+  // PWA Install Prompt
+  let deferredPrompt;
+  const installBtn = document.getElementById('installBtn');
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    installBtn.style.display = 'inline-block';
+  });
+
+  installBtn.addEventListener('click', async () => {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    const { outcome } = await deferredPrompt.userChoice;
+    if (outcome === 'accepted') {
+      installBtn.style.display = 'none';
+    }
+    deferredPrompt = null;
+  });
+
+  // Service Worker Registration
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(err => {
+        console.error('SW registration failed:', err);
+      });
+    });
+  }
+
+  // Init
+  loadData();
+  document.getElementById('tripDate').value = getTodayStr();
+  document.getElementById('tripTime').value = getCurrentTimeStr();
+  document.getElementById('reportMonth').value = getCurrentMonthStr();
+  renderClientSelects();
+  renderClients();
+  renderRecentTrips();
+  renderReport();
+</script>
 </body>
 </html>
